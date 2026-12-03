@@ -14,7 +14,7 @@ body{
  font-family:Arial,sans-serif;color:#292747
 }
 .game{
- width:100%;max-width:550px;background:white;
+ width:100%;max-width:560px;background:white;
  padding:25px;border-radius:25px;
  box-shadow:0 10px 35px #5552
 }
@@ -25,33 +25,27 @@ button{
  border:0;border-radius:13px;padding:14px;
  cursor:pointer;transition:.2s
 }
-button:disabled{cursor:default}
+button:disabled{cursor:default;opacity:.4}
 .primary{background:#6557ce;color:white;width:100%}
 .secondary{background:#efedff;color:#5145a8}
-.back{
- background:#f1f0ff;color:#5145a8;
- padding:10px 14px;margin-bottom:12px
-}
+.back{background:#f1f0ff;color:#5145a8;padding:10px 14px;margin-bottom:12px}
 .menuGrid{display:grid;gap:12px;margin:20px 0}
 .mode{
- padding:19px;background:#f2f0ff;
- text-align:left;color:#39325f;
- border:2px solid transparent
+ padding:19px;background:#f2f0ff;text-align:left;
+ color:#39325f;border:2px solid transparent
 }
 .mode:hover{border-color:#7668e8;background:#eae7ff}
 .mode strong{display:block;font-size:18px;margin-bottom:5px}
 .mode span{color:#777;font-size:13px}
 .settings{display:grid;gap:10px;margin:15px 0}
 select,input{
- width:100%;padding:13px;
- border:2px solid #e4e0ff;border-radius:11px;
- background:white
+ width:100%;padding:13px;border:2px solid #e4e0ff;
+ border-radius:11px;background:white
 }
 .stats{
  display:flex;justify-content:space-between;
- background:#f2f0ff;padding:13px;
- border-radius:12px;margin:15px 0;
- font-weight:bold;font-size:14px
+ background:#f2f0ff;padding:13px;border-radius:12px;
+ margin:15px 0;font-weight:bold;font-size:14px;gap:5px
 }
 .progress{height:9px;background:#eee;border-radius:20px;overflow:hidden}
 .bar{height:100%;background:#7668e8;width:0%;transition:.3s}
@@ -66,15 +60,16 @@ select,input{
 .correct{background:#c9f5d5!important}
 .wrong{background:#ffd5d5!important}
 .feedback{text-align:center;font-weight:bold;margin:17px 0;min-height:25px}
-.next{background:#6557ce;color:white;width:100%}
+.navigation{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.next{background:#6557ce;color:white}
 #quiz,#spell,#learn,#end{display:none}
 #end{text-align:center}
 .big{font-size:55px}
 .card{
  background:linear-gradient(135deg,#e8e7ff,#fce7f3);
- padding:35px 15px;border-radius:20px;
- text-align:center;margin:20px 0;min-height:150px;
- display:flex;flex-direction:column;justify-content:center;
+ padding:35px 15px;border-radius:20px;text-align:center;
+ margin:20px 0;min-height:150px;
+ display:flex;flex-direction:column;justify-content:center
 }
 .cardWord{font-size:29px;font-weight:bold;overflow-wrap:anywhere}
 .cardAnswer{font-size:20px;color:#5145a8;margin-top:18px}
@@ -82,6 +77,18 @@ select,input{
 .good{background:#c9f5d5;color:#155d30}
 .bad{background:#ffdcdc;color:#8b2828}
 .hint{text-align:center;color:#888;font-size:13px}
+.reviewBanner{
+ background:#fff1cf;color:#805b13;padding:12px;
+ border-radius:12px;text-align:center;font-weight:bold;
+ margin:12px 0
+}
+.hidden{display:none!important}
+#resultDetails{white-space:pre-line;line-height:1.7}
+@media(max-width:380px){
+ .game{padding:17px}
+ .stats{font-size:12px}
+ .question{font-size:21px}
+}
 </style>
 </head>
 <body>
@@ -135,9 +142,10 @@ select,input{
 </div>
 </div>
 
-<!-- GEMENSAMMA AKTIVITETER -->
+<!-- QUIZ -->
 <div id="quiz">
 <button class="back" onclick="home()">← Till startsidan</button>
+<div id="quizReviewBanner" class="reviewBanner hidden">🔁 REPETITION – FELAKTIGA FRÅGOR</div>
 <div class="stats">
 <span>⭐ <b id="score">0</b></span>
 <span>🔥 <b id="streak">0</b></span>
@@ -148,12 +156,16 @@ select,input{
 <div class="question" id="question"></div>
 <div class="answers" id="answers"></div>
 <div class="feedback" id="feedback"></div>
-<button class="next" id="next" onclick="nextQuestion()" style="display:none">Nästa →</button>
+<div class="navigation">
+<button class="secondary" id="prevQuiz" onclick="previousQuestion()">⬅️ Tillbaka</button>
+<button class="next" id="nextQuiz" onclick="nextQuestion()">Nästa ➡️</button>
+</div>
 </div>
 
 <!-- STAVNING -->
 <div id="spell">
 <button class="back" onclick="home()">← Till startsidan</button>
+<div id="spellReviewBanner" class="reviewBanner hidden">🔁 REPETITION – FELAKTIGA FRÅGOR</div>
 <div class="stats">
 <span>⭐ <b id="spellScore">0</b></span>
 <span>🔥 <b id="spellStreak">0</b></span>
@@ -166,12 +178,16 @@ select,input{
 <input id="spellInput" placeholder="Skriv ditt svar här..." autocomplete="off">
 <div class="feedback" id="spellFeedback"></div>
 <button class="primary" id="spellCheck" onclick="checkSpelling()">Kontrollera ✓</button>
-<button class="next" id="spellNext" onclick="nextQuestion()" style="display:none;margin-top:10px">Nästa →</button>
+<div class="navigation">
+<button class="secondary" id="prevSpell" onclick="previousQuestion()">⬅️ Tillbaka</button>
+<button class="next" id="nextSpell" onclick="nextQuestion()">Nästa ➡️</button>
+</div>
 </div>
 
 <!-- ÖVNING -->
 <div id="learn">
 <button class="back" onclick="home()">← Till startsidan</button>
+<div id="learnReviewBanner" class="reviewBanner hidden">🔁 REPETITION – KORT DU BEHÖVER ÖVA</div>
 <div class="stats">
 <span>📚 Kort <b id="learnNumber">1/10</b></span>
 <span>💚 Kan <b id="known">0</b></span>
@@ -189,16 +205,21 @@ select,input{
 <button class="bad" onclick="rate(false)">↻ Öva mer</button>
 </div>
 <p class="hint" id="learnHint">Försök komma ihåg svaret innan du visar det!</p>
+<div class="navigation">
+<button class="secondary" id="prevLearn" onclick="previousQuestion()">⬅️ Tillbaka</button>
+<button class="next" id="nextLearn" onclick="nextQuestion()">Nästa ➡️</button>
+</div>
 </div>
 
 <!-- RESULTAT -->
 <div id="end">
-<button class="back" onclick="home()">← Till startsidan</button>
 <div class="big">🏆</div>
 <h2>Super bien!</h2>
 <h3 id="result"></h3>
 <p id="message"></p>
+<p id="resultDetails"></p>
 <button class="primary" onclick="startAgain()">Spela igen 🔄</button>
+<button class="secondary" onclick="home()" style="width:100%;margin-top:10px">🏠 Startsidan</button>
 </div>
 
 </div>
@@ -266,12 +287,14 @@ const data=[
 ["sentences","La musique est importante pour moi.","Musik är viktig för mig."],
 ["sentences","J'écoute de la musique avec mes amis.","Jag lyssnar på musik med mina vänner."],
 ["sentences","Je chante parfois.","Jag sjunger ibland."],
+["sentences","Je joue d'un instrument.","Jag spelar ett instrument."],
+["sentences","La musique me rend heureux.","Musik gör mig glad."],
 ["sentences","Il chante très bien.","Han sjunger väldigt bra."],
 ["sentences","Elle chante très bien.","Hon sjunger väldigt bra."],
+["sentences","Nous avons travaillé sur la musique.","Vi har arbetat med musik."],
 ["sentences","J'ai choisi un artiste.","Jag valde en artist."],
 ["sentences","J'ai appris beaucoup de choses.","Jag lärde mig många saker."],
-["sentences","J'ai aimé ce projet.","Jag tyckte om det här projektet."],
-["sentences","La musique me rend heureux.","Musik gör mig glad."]
+["sentences","J'ai aimé ce projet.","Jag tyckte om det här projektet."]
 ];
 
 const names={
@@ -281,8 +304,15 @@ const names={
  sentences:"✍️ MENINGAR"
 };
 
-let mode="quiz",questions=[],index=0,score=0,streak=0;
-let known=0,review=0,answered=false,previousMode="quiz";
+let mode="quiz";
+let questions=[];
+let mainQuestions=[];
+let index=0;
+let score=0;
+let streak=0;
+let known=0;
+let review=0;
+let phase="main";
 
 function shuffle(a){
  return [...a].sort(()=>Math.random()-.5);
@@ -294,110 +324,229 @@ function home(){
  document.getElementById("menu").style.display="block";
 }
 
-function startAgain(){start(mode)}
+function startAgain(){
+ start(mode);
+}
 
 function start(selected){
  mode=selected;
- previousMode=selected;
- let cat=document.getElementById("category").value;
- let dir=document.getElementById("direction").value;
- let amount=Number(document.getElementById("amount").value);
+ phase="main";
 
- let pool=data.filter(x=>cat==="all"||x[0]===cat);
- questions=shuffle(pool).slice(0,amount).map(x=>{
- let reverse=dir==="sv"||(dir==="both"&&Math.random()>.5);
- return{
- category:x[0],
- prompt:reverse?x[2]:x[1],
- correct:reverse?x[1]:x[2],
- options:reverse?pool.map(y=>y[1]):pool.map(y=>y[2])
- };
+ const cat=document.getElementById("category").value;
+ const dir=document.getElementById("direction").value;
+ const amount=Number(document.getElementById("amount").value);
+
+ const pool=data.filter(x=>cat==="all"||x[0]===cat);
+
+ mainQuestions=shuffle(pool).slice(0,amount).map(x=>{
+  const reverse=dir==="sv"||(dir==="both"&&Math.random()>.5);
+  return {
+   category:x[0],
+   prompt:reverse?x[2]:x[1],
+   correct:reverse?x[1]:x[2],
+   options:reverse?pool.map(y=>y[1]):pool.map(y=>y[2]),
+   answered:false,
+   wrong:false,
+   selected:"",
+   wasCorrect:false,
+   rated:false,
+   isReview:false,
+   userAnswer:""
+  };
  });
 
- index=0;score=0;streak=0;known=0;review=0;
+ questions=[...mainQuestions];
+ index=0;
+ score=0;
+ streak=0;
+ known=0;
+ review=0;
+
  document.querySelectorAll("#menu,#quiz,#spell,#learn,#end")
  .forEach(x=>x.style.display="none");
 
  document.getElementById(selected).style.display="block";
 
+ render();
+}
+
+function progress(id){
+ document.getElementById(id).style.width=
+ ((index+1)/questions.length*100)+"%";
+}
+
+function updateNavigation(){
+ const ids=mode==="quiz"
+ ?["prevQuiz","nextQuiz"]
+ :mode==="spell"
+ ?["prevSpell","nextSpell"]
+ :["prevLearn","nextLearn"];
+
+ const prev=document.getElementById(ids[0]);
+ const next=document.getElementById(ids[1]);
+
+ prev.disabled=index===0;
+
+ next.textContent=index===questions.length-1
+ ?(phase==="main"?"Se repetitionen 🔁":"Resultat 🏆")
+ :"Nästa ➡️";
+}
+
+function render(){
  if(mode==="quiz")showQuiz();
  if(mode==="spell")showSpell();
  if(mode==="learn")showLearn();
+ updateNavigation();
 }
 
-function progress(bar){
- document.getElementById(bar).style.width=
- (index/questions.length*100)+"%";
+function nextQuestion(){
+ if(index<questions.length-1){
+  index++;
+  render();
+  return;
+ }
+
+ if(phase==="main"){
+  startReview();
+ }else{
+  finish();
+ }
+}
+
+function previousQuestion(){
+ if(index>0){
+  index--;
+  render();
+ }
+}
+
+function startReview(){
+ const missed=mainQuestions
+ .filter(q=>q.wrong)
+ .map(q=>({
+  ...q,
+  answered:false,
+  rated:false,
+  wrong:false,
+  selected:"",
+  userAnswer:"",
+  isReview:true
+ }));
+
+ if(missed.length===0){
+  finish();
+  return;
+ }
+
+ questions=[...mainQuestions,...missed];
+ phase="review";
+ index=mainQuestions.length;
+ render();
 }
 
 function finish(){
  document.querySelectorAll("#quiz,#spell,#learn")
  .forEach(x=>x.style.display="none");
+
  document.getElementById("end").style.display="block";
 
- let percent=Math.round(score/(questions.length*10)*100);
+ const percent=Math.round(
+ score/(mainQuestions.length*10)*100
+ );
+
  document.getElementById("result").textContent=
- score+" av "+questions.length*10+" poäng";
+ mode==="learn"
+ ? "Du kunde "+known+" kort från början!"
+ : score+" av "+mainQuestions.length*10+" poäng ("+percent+"%)";
 
  document.getElementById("message").textContent=
  mode==="learn"
- ? "Du kunde "+known+" kort och behöver repetera "+review+"."
+ ? "Du repeterade "+review+" kort. Bra jobbat! 🇫🇷"
  : percent===100?"Perfekt! Tu es fantastique! 🇫🇷":
  percent>=70?"Superbra jobbat! 💜":
  percent>=40?"Bra kämpat! Fortsätt öva! 💪":
  "Öva lite till, du klarar det! 📚";
+
+ const wrong=mainQuestions.filter(q=>q.wrong).length;
+ document.getElementById("resultDetails").textContent=
+ mode==="learn"
+ ? "Kort du kunde: "+known+"\nKort att repetera: "+review
+ : "Felaktiga frågor: "+wrong+"\nRepetitionsrundan är klar!";
 }
 
-// QUIZ
+// QUIZLÄGE
 function showQuiz(){
- answered=false;
- let q=questions[index];
+ const q=questions[index];
+
  document.getElementById("score").textContent=score;
  document.getElementById("streak").textContent=streak;
- document.getElementById("number").textContent=(index+1)+"/"+questions.length;
+ document.getElementById("number").textContent=
+ (index+1)+"/"+questions.length;
+
  progress("bar");
- document.getElementById("cat").textContent=names[q.category];
+
+ document.getElementById("quizReviewBanner").classList.toggle(
+ "hidden",phase!=="review"
+ );
+
+ document.getElementById("cat").textContent=
+ names[q.category]+(q.isReview?" · REPETITION 🔁":"");
+
  document.getElementById("question").textContent=q.prompt;
  document.getElementById("feedback").textContent="";
- document.getElementById("next").style.display="none";
 
- let choices=shuffle([q.correct,...shuffle(
- q.options.filter(x=>x!==q.correct)).slice(0,3)]);
+ const choices=shuffle([
+  q.correct,
+  ...shuffle(q.options.filter(x=>x!==q.correct)).slice(0,3)
+ ]);
 
- let box=document.getElementById("answers");
+ const box=document.getElementById("answers");
  box.innerHTML="";
- choices.forEach(c=>{
- let b=document.createElement("button");
- b.className="answer";
- b.textContent=c;
- b.onclick=()=>checkQuiz(b,c);
- box.appendChild(b);
- });
-}
 
-function checkQuiz(btn,choice){
- if(answered)return;
- answered=true;
- let q=questions[index];
- document.querySelectorAll(".answer").forEach(b=>{
- b.disabled=true;
- if(b.textContent===q.correct)b.classList.add("correct");
+ choices.forEach(choice=>{
+  const b=document.createElement("button");
+  b.className="answer";
+  b.textContent=choice;
+
+  if(q.answered){
+   b.disabled=true;
+   if(choice===q.correct)b.classList.add("correct");
+   if(choice===q.selected&&!q.wasCorrect)b.classList.add("wrong");
+  }else{
+   b.onclick=()=>checkQuiz(choice);
+  }
+
+  box.appendChild(b);
  });
- if(choice===q.correct){
- score+=10;streak++;
- document.getElementById("feedback").textContent="🎉 Rätt! +10 poäng";
- }else{
- streak=0;btn.classList.add("wrong");
- document.getElementById("feedback").textContent="Rätt svar: "+q.correct;
+
+ if(q.answered){
+  document.getElementById("feedback").textContent=
+   q.wasCorrect?"🎉 Rätt!":"Rätt svar: "+q.correct;
  }
- document.getElementById("score").textContent=score;
- document.getElementById("streak").textContent=streak;
- document.getElementById("next").style.display="block";
- document.getElementById("next").textContent=
- index===questions.length-1?"Resultat 🏆":"Nästa →";
+
+ updateNavigation();
 }
 
-// STAVNING
+function checkQuiz(choice){
+ const q=questions[index];
+ if(q.answered)return;
+
+ q.answered=true;
+ q.selected=choice;
+ q.wasCorrect=choice===q.correct;
+
+ if(q.wasCorrect){
+  if(!q.isReview)score+=10;
+  streak++;
+ }else{
+  streak=0;
+  if(!q.isReview)q.wrong=true;
+ }
+
+ showQuiz();
+}
+
+// STAVNINGSLÄGE
 function normalize(s){
  return s.toLocaleLowerCase("fr")
  .trim().replace(/[.!?]/g,"")
@@ -405,68 +554,116 @@ function normalize(s){
 }
 
 function showSpell(){
- answered=false;
- let q=questions[index];
+ const q=questions[index];
+ const input=document.getElementById("spellInput");
+
  document.getElementById("spellScore").textContent=score;
  document.getElementById("spellStreak").textContent=streak;
- document.getElementById("spellNumber").textContent=(index+1)+"/"+questions.length;
+ document.getElementById("spellNumber").textContent=
+ (index+1)+"/"+questions.length;
+
  progress("spellBar");
- document.getElementById("spellCat").textContent=names[q.category];
+
+ document.getElementById("spellReviewBanner").classList.toggle(
+ "hidden",phase!=="review"
+ );
+
+ document.getElementById("spellCat").textContent=
+ names[q.category]+(q.isReview?" · REPETITION 🔁":"");
+
  document.getElementById("spellQuestion").textContent=q.prompt;
- document.getElementById("spellInput").value="";
- document.getElementById("spellFeedback").textContent="";
- document.getElementById("spellCheck").style.display="block";
- document.getElementById("spellNext").style.display="none";
- document.getElementById("spellInput").disabled=false;
+ input.value=q.userAnswer||"";
+ input.disabled=q.answered;
+
+ document.getElementById("spellFeedback").textContent=
+ q.answered
+ ?(q.wasCorrect?"🎉 Helt rätt!":"Rätt svar: "+q.correct)
+ :"";
+
+ document.getElementById("spellCheck").style.display=
+ q.answered?"none":"block";
+
+ updateNavigation();
 }
 
 function checkSpelling(){
- if(answered)return;
- let input=document.getElementById("spellInput");
- let q=questions[index];
- if(!input.value.trim()){
- document.getElementById("spellFeedback").textContent="Skriv ett svar först!";
- return;
+ const q=questions[index];
+ if(q.answered)return;
+
+ const input=document.getElementById("spellInput");
+ const answer=input.value;
+
+ if(!answer.trim()){
+  document.getElementById("spellFeedback").textContent=
+  "Skriv ett svar först!";
+  return;
  }
- answered=true;
- input.disabled=true;
- let correct=normalize(input.value)===normalize(q.correct);
- if(correct){
- score+=10;streak++;
- document.getElementById("spellFeedback").textContent="🎉 Helt rätt! +10 poäng";
- document.getElementById("spellFeedback").style.color="green";
+
+ q.userAnswer=answer;
+ q.answered=true;
+ q.wasCorrect=normalize(answer)===normalize(q.correct);
+
+ if(q.wasCorrect){
+  if(!q.isReview)score+=10;
+  streak++;
  }else{
- streak=0;
- document.getElementById("spellFeedback").textContent=
- "Inte riktigt! Rätt svar: "+q.correct;
- document.getElementById("spellFeedback").style.color="#d44";
+  streak=0;
+  if(!q.isReview)q.wrong=true;
  }
- document.getElementById("spellScore").textContent=score;
- document.getElementById("spellStreak").textContent=streak;
- document.getElementById("spellCheck").style.display="none";
- document.getElementById("spellNext").style.display="block";
- document.getElementById("spellNext").textContent=
- index===questions.length-1?"Resultat 🏆":"Nästa →";
+
+ showSpell();
 }
 
-// ÖVNINGSKORT
+document.getElementById("spellInput").addEventListener(
+ "keydown",e=>{
+  if(e.key==="Enter"&&!questions[index].answered)
+   checkSpelling();
+ }
+);
+
+// ÖVNINGSLÄGE
 function showLearn(){
- let q=questions[index];
- document.getElementById("learnNumber").textContent=(index+1)+"/"+questions.length;
+ const q=questions[index];
+
+ document.getElementById("learnNumber").textContent=
+ (index+1)+"/"+questions.length;
+
  document.getElementById("known").textContent=known;
  document.getElementById("review").textContent=review;
+
  progress("learnBar");
- document.getElementById("learnCat").textContent=names[q.category];
+
+ document.getElementById("learnReviewBanner").classList.toggle(
+ "hidden",phase!=="review"
+ );
+
+ document.getElementById("learnCat").textContent=
+ names[q.category]+(q.isReview?" · REPETITION 🔁":"");
+
  document.getElementById("learnWord").textContent=q.prompt;
  document.getElementById("learnAnswer").textContent=q.correct;
- document.getElementById("learnAnswer").style.display="none";
- document.getElementById("reveal").style.display="block";
- document.getElementById("learnActions").style.display="none";
+
+ document.getElementById("learnAnswer").style.display=
+ q.revealed?"block":"none";
+
+ document.getElementById("reveal").style.display=
+ q.rated?"none":"block";
+
+ document.getElementById("learnActions").style.display=
+ q.revealed&&!q.rated?"grid":"none";
+
  document.getElementById("learnHint").textContent=
- "Försök komma ihåg svaret innan du visar det!";
+ q.rated
+ ?(q.wasKnown?"✓ Du kunde detta kort!":"↻ Detta kort ska repeteras.")
+ :"Försök komma ihåg svaret innan du visar det!";
+
+ updateNavigation();
 }
 
 function reveal(){
+ const q=questions[index];
+ q.revealed=true;
+
  document.getElementById("learnAnswer").style.display="block";
  document.getElementById("reveal").style.display="none";
  document.getElementById("learnActions").style.display="grid";
@@ -475,24 +672,28 @@ function reveal(){
 }
 
 function rate(can){
- if(can)known++;else review++;
- document.getElementById("known").textContent=known;
- document.getElementById("review").textContent=review;
- index++;
- if(index>=questions.length){finish();return}
- showLearn();
+ const q=questions[index];
+ if(q.rated)return;
+
+ q.rated=true;
+ q.wasKnown=can;
+
+ if(!q.isReview){
+  if(can){
+   known++;
+  }else{
+   review++;
+   q.wrong=true;
+  }
+ }
+
+ nextQuestion();
 }
 
-function nextQuestion(){
- index++;
- if(index>=questions.length){finish();return}
- if(mode==="quiz")showQuiz();
- if(mode==="spell")showSpell();
+// STARTA RÄTT VY
+function startAgain(){
+ start(mode);
 }
-
-document.getElementById("spellInput").addEventListener("keydown",e=>{
- if(e.key==="Enter"&&!answered)checkSpelling();
-});
 </script>
 </body>
 </html>
